@@ -66,7 +66,7 @@ let dedRoute = null;
 
 function isGovernmentSponsoredDependantRoute() {
 
-    return (
+    const dedGovernmentRoute = (
         (
             answers.dedGovernmentSponsored ===
                 "Yes, fully sponsored by the government"
@@ -78,10 +78,25 @@ function isGovernmentSponsoredDependantRoute() {
         answers.dedGovernmentCourseLength === "Yes"
     );
 
+    // Also true if Main questionnaire says official sponsorship,
+    // even if DED government route failed.
+    // Official sponsorship includes government, university,
+    // international company, or recognised organisation.
+    const mainOfficialSponsorship =
+        answers.funding ===
+        "I have official financial sponsorship (e.g. government, international company, university, or recognised organisation)";
+
+    return dedGovernmentRoute || mainOfficialSponsorship;
+
 }
 
 let dependantActive = false;
 let dependantQuestionIndex = 0;
+
+let childrenActive = false;
+let childrenQuestionIndex = 0;
+let currentChildIndex = 1;
+let totalChildrenCount = 1;
 
 let dependantEligible = false;
 
@@ -494,6 +509,128 @@ const dependantSpouseQuestions = [
 
 ];
 
+const dependantChildrenQuestions = [
+
+    {
+        id: "childrenCount",
+
+        title: "How many children are applying as dependants?",
+
+        description: "Each child will get their own checklist. We will ask the questions for each child one by one.",
+
+        options: [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5 or more"
+        ]
+    },
+
+    {
+        id: "childrenCountExact",
+
+        title: "How many children are applying as dependants? Please enter the number.",
+
+        description: "Enter a number from 5 to 10.",
+
+        options: [
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10"
+        ]
+    },
+
+    {
+        id: "childAge",
+
+        title: "What is the age of [CHILD]?",
+
+        description: "This determines the TB (tuberculosis) test, and whether we need to check independent life.",
+
+        options: [
+            "Under 11",
+            "11-15",
+            "16-17",
+            "18"
+        ]
+    },
+    
+        {
+        id: "childIndependentPartner",
+        question: "Is [CHILD] in a partner relationship or married / in a civil partnership?",
+        options: ["No", "Yes"]
+    },
+    {
+        id: "childIndependentLiving",
+        question: "Does [CHILD] normally live with you (the main applicant)?",
+        options: ["Yes", "Away for full-time education", "Lives with another parent or relative", "Lives elsewhere for another reason"]
+    },
+    {
+        id: "childIndependentLivesWith",
+        question: "Who does [CHILD] live with?",
+        options: ["Other parent", "Grandparent", "Other relative", "Other person"]
+    },
+    {
+        id: "otherParentAlive",
+        question: "Is [CHILD]'s other parent alive?",
+        description: "This is the other parent who is not the main applicant.",
+        options: [
+            "Yes",
+            "No"
+        ]
+    },
+    {
+        id: "otherParentInvolved",
+        question: "Is [CHILD]'s other parent involved in [CHILD]'s life?",
+        description: "For example, do they see [CHILD], support [CHILD], or make decisions about [CHILD]?",
+        options: [
+            "Yes",
+            "No"
+        ]
+    },
+    {
+        id: "otherParentSeriousReason",
+        question: "Is there a serious or compelling reason why [CHILD] should live in the UK without the other parent?",
+        description: "Wanting a better education in the UK does not count as a serious or compelling reason. If the reason is education only, the Child Student visa is a separate route.",
+        options: [
+            "Yes",
+            "No"
+        ]
+    },
+    {
+        id: "otherParentConsent",
+        question: "Will [CHILD]'s other parent give written consent for [CHILD] to travel to and live in the UK with you?",
+        description: "The consent letter must include the full names of [CHILD] and both parents, [CHILD]'s date of birth / passport number, agreement to travel to and live in the UK, dates / duration, signature, date and phone number, plus a copy of the other parent's ID.",
+        options: [
+            "Yes",
+            "No",
+            "Not sure"
+        ]
+    },
+        {
+        id: "childSponsorshipCover",
+        question: "Does your official sponsorship cover [CHILD]?",
+        description: "Check your sponsorship letter. It should say if it covers your dependant child as well as you.",
+        options: [
+            "Yes",
+            "No"
+        ]
+    },
+    {
+        id: "childTranslations",
+        question: "Will any of [CHILD]'s documents be in a language other than English or Welsh?",
+        description: "If yes, you will need a certified translation with the translator's name, signature, contact details, and confirmation that it is an accurate translation.",
+        options: [
+            "Yes",
+            "No"
+        ]
+    },
+];
+
 /* ===========================
    INITIAL STATE
 =========================== */
@@ -523,6 +660,31 @@ startBtn.addEventListener("click", () => {
 =========================== */
 
 backBtn.addEventListener("click", () => {
+    
+        if (childrenActive) {
+
+        if (childrenQuestionIndex === 0) {
+            childrenActive = false;
+            childrenQuestionIndex = 0;
+            questionPage.style.display = "none";
+            showDependantIntro();
+            return;
+        }
+
+        if (childrenQuestionIndex === 2) {
+            if (answers.childrenCount === "5 or more") {
+                childrenQuestionIndex = 1;
+            } else {
+                childrenQuestionIndex = 0;
+            }
+            renderQuestion();
+            return;
+        }
+
+        childrenQuestionIndex--;
+        renderQuestion();
+        return;
+    }
 
     /* ===========================
        DED BACK NAVIGATION
@@ -865,7 +1027,16 @@ dependantIntroOkBtn.addEventListener("click", () => {
 
     questionPage.style.display = "flex";
 
-    startDependantQuestionnaire();
+    if (answers.family === "Yes, my child(ren)") {
+        // Child-only route - skip partner helper, go straight to children
+        childrenActive = true;
+        childrenQuestionIndex = 0;
+        currentChildIndex = 1;
+        renderQuestion();
+    } else {
+        // Partner-only OR Family (partner first, children after)
+        startDependantQuestionnaire();
+    }
 
 });
 
@@ -887,11 +1058,36 @@ dependantIntroBackBtn.addEventListener("click", () => {
 
 });
 
+    /* ===========================
+       DEPENDANT INTRO - DYNAMIC WORDING
+       =========================== */
+
+    function showDependantIntro() {
+        const title = document.getElementById("dependantIntroTitle");
+        const subtitle = document.getElementById("dependantIntroSubtitle");
+        const okBtn = document.getElementById("dependantIntroOkBtn");
+
+        if (answers.family === "Yes, my partner") {
+            if (subtitle) subtitle.innerHTML = `Next, you'll complete the <strong>Dependant Partner Questionnaire</strong> for your partner.`;
+            if (okBtn) okBtn.textContent = "OK — Continue to Partner Questionnaire";
+        } else if (answers.family === "Yes, my child(ren)") {
+            if (subtitle) subtitle.innerHTML = `Next, you'll complete the <strong>Dependant Child(ren) Questionnaire</strong> for your child(ren).`;
+            if (okBtn) okBtn.textContent = "OK — Continue to Children Questionnaire";
+        } else if (answers.family === "Yes, my partner and child(ren)") {
+            if (subtitle) subtitle.innerHTML = `Next, you'll complete the <strong>Family Dependant Questionnaire</strong> — first for your partner, then for your child(ren).`;
+            if (okBtn) okBtn.textContent = "OK — Continue to Family Questionnaire";
+        }
+
+        dependantIntroPage.style.display = "flex";
+    }
+
 nextBtn.addEventListener("click", () => {
 
-    const currentQuestionData = dedActive
+        const currentQuestionData = dedActive
     ? dependantEligibilityQuestions[dedQuestionIndex]
-    : dependantActive
+    : childrenActive
+        ? dependantChildrenQuestions[childrenQuestionIndex]
+        : dependantActive
         ? dependantSpouseQuestions[dependantQuestionIndex]
         : (insertedQuestion || questions[currentQuestion]);
 
@@ -911,6 +1107,175 @@ if (!selectedValue) {
     return;
 
 }
+
+    /* ===========================
+       CHILDREN QUESTION FLOW - STEP 3
+       =========================== */
+
+    if (childrenActive) {
+
+        if (currentQuestionData.id === "childrenCount") {
+
+            if (selectedValue === "5 or more") {
+                childrenQuestionIndex = 1;
+                renderQuestion();
+                return;
+            }
+
+            totalChildrenCount = parseInt(selectedValue, 10);
+            currentChildIndex = 1;
+            childrenQuestionIndex = 2;
+            renderQuestion();
+            return;
+        }
+
+        if (currentQuestionData.id === "childrenCountExact") {
+            totalChildrenCount = parseInt(selectedValue, 10);
+            currentChildIndex = 1;
+            childrenQuestionIndex = 2;
+            renderQuestion();
+            return;
+        }
+
+        if (currentQuestionData.id === "childAge") {
+
+            if (selectedValue === "18") {
+                alert("Based on the information provided, this child does not currently meet the age requirement for a new dependant child application. A new child dependant must normally be under 18 on the date of application, unless they were last granted permission as your dependant child.");
+                return;
+            }
+
+            if (selectedValue === "16-17") {
+                childrenQuestionIndex = 3;
+                renderQuestion();
+                return;
+            }
+
+                // Under 11 / 11-15 -> skip Q2a, go to Other Parent Gate
+    childrenQuestionIndex = 6; // otherParentAlive
+    renderQuestion();
+    return;
+        }
+
+        if (currentQuestionData.id === "childIndependentPartner") {
+            if (selectedValue === "Yes") {
+                alert("Based on the information provided, this child may not meet the independent life requirement. A dependant child aged 16-17 must normally not be living an independent life, which includes not being in a partner relationship / married / in a civil partnership. Please verify this before continuing.");
+                return;
+            }
+            childrenQuestionIndex = 4;
+            renderQuestion();
+            return;
+        }
+
+        if (currentQuestionData.id === "childIndependentLiving") {
+            if (selectedValue === "Lives elsewhere for another reason") {
+                alert("Based on the information provided, this child may not meet the independent life requirement. A dependant child aged 16-17 must normally live with the main applicant, unless they are away for full-time education or living with another parent / relative. Please verify this before continuing.");
+                return;
+            }
+            if (selectedValue === "Lives with another parent or relative") {
+                childrenQuestionIndex = 5;
+                renderQuestion();
+                return;
+            }
+                // Living pass -> go to Other Parent Gate
+    childrenQuestionIndex = 6; // otherParentAlive
+    renderQuestion();
+    return;
+        }
+
+        if (currentQuestionData.id === "childIndependentLivesWith") {
+                // Lives With -> go to Other Parent Gate
+    childrenQuestionIndex = 6; // otherParentAlive
+    renderQuestion();
+    return;
+        }
+            if (currentQuestionData.id === "otherParentAlive") {
+        if (selectedValue === "No") {
+                        // Sole surviving parent -> no consent needed
+            // If sponsored, ask Sponsorship Cover, else go to Translations (last)
+            if (isGovernmentSponsoredDependantRoute()) {
+                childrenQuestionIndex = 10; // childSponsorshipCover
+            } else {
+                childrenQuestionIndex = 11; // childTranslations
+            }
+            renderQuestion();
+            return;
+        }
+        // Yes -> ask Involved
+        childrenQuestionIndex = 7; // otherParentInvolved
+        renderQuestion();
+        return;
+    }
+
+    if (currentQuestionData.id === "otherParentInvolved") {
+        if (selectedValue === "No") {
+                        // Possible sole parental responsibility -> no consent needed
+            if (isGovernmentSponsoredDependantRoute()) {
+                childrenQuestionIndex = 10; // childSponsorshipCover
+            } else {
+                childrenQuestionIndex = 11; // childTranslations
+            }
+            renderQuestion();
+            return;
+        }
+        // Yes -> ask Serious Reason
+        childrenQuestionIndex = 8; // otherParentSeriousReason
+        renderQuestion();
+        return;
+    }
+
+    if (currentQuestionData.id === "otherParentSeriousReason") {
+        if (selectedValue === "No") {
+            alert("If there is no serious or compelling reason, this child may not be eligible as a dependant on this route. Please check the rules or consider the Child Student visa if the reason is education only.");
+            return;
+        }
+        // Yes -> ask Consent
+        childrenQuestionIndex = 9; // otherParentConsent
+        renderQuestion();
+        return;
+    }
+
+    if (currentQuestionData.id === "otherParentConsent") {
+        if (selectedValue === "Yes") {
+                        // Consent given -> go to money / translations
+            if (isGovernmentSponsoredDependantRoute()) {
+                childrenQuestionIndex = 10; // childSponsorshipCover
+            } else {
+                childrenQuestionIndex = 11; // childTranslations
+            }
+            renderQuestion();
+            return;
+        }
+        alert("Written consent from the other parent is required for this route. You cannot continue without it.");
+        return;
+    }
+    
+        if (currentQuestionData.id === "childSponsorshipCover") {
+        // Yes = sponsor letter, No = main applicant covers, Not sure = check-item
+        // All go to Translations (last question)
+        childrenQuestionIndex = 11; // childTranslations
+        renderQuestion();
+        return;
+    }
+
+    if (currentQuestionData.id === "childTranslations") {
+        // End of this child
+        if (currentChildIndex < totalChildrenCount) {
+            // More children left -> go to next child, back to Age
+            currentChildIndex++;
+            childrenQuestionIndex = 2; // childAge
+            renderQuestion();
+            return;
+        }
+        // No more children -> go to Payment for now
+        childrenActive = false;
+        childrenQuestionIndex = 0;
+        questionPage.style.display = "none";
+        showPaymentSummary();
+        paymentPage.style.display = "flex";
+        return;
+    }
+
+    }
     
     /* ===========================
    DEPENDANT QUESTION FLOW
@@ -1385,14 +1750,15 @@ if (
 
     }
 
-    // "No" → government route not satisfied.
-    // Continue to postgraduate route.
+        // "No" → course is less than 6 months.
+    // Postgraduate route needs 9 months+, so it cannot be satisfied either.
+    // Stop here, do not send to postgraduate route.
 
-    dedRoute = "postgraduate";
+    dedRoute = "ineligible";
 
-    dedQuestionIndex = 2;
+    dependantEligible = false;
 
-    renderQuestion();
+    showDEDIneligibleResult();
 
     return;
 
@@ -1742,7 +2108,7 @@ Please review your funding information before continuing.`
 
     if (dependantEligible) {
 
-        dependantIntroPage.style.display = "flex";
+        showDependantIntro();
 
     } else {
 
@@ -2233,21 +2599,31 @@ function buildChildrenChecklist() {
 
 function renderQuestion() {
 
-    const question = dedActive
+        const question = dedActive
     ? dependantEligibilityQuestions[dedQuestionIndex]
     : dependantActive
         ? dependantSpouseQuestions[dependantQuestionIndex]
-        : (insertedQuestion || questions[currentQuestion]);
+        : childrenActive
+            ? dependantChildrenQuestions[childrenQuestionIndex]
+            : (insertedQuestion || questions[currentQuestion]);
 
-    questionTitle.textContent = question.title;
+            let childLabel = "this child";
+    if (totalChildrenCount > 1) {
+        const ordinals = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth"];
+        const word = ordinals[currentChildIndex - 1] || currentChildIndex;
+        childLabel = `the ${word} child`;
+    }
+    questionTitle.textContent = (question.title || question.question || "").replaceAll("[CHILD]", childLabel).replaceAll("[X]", currentChildIndex);
 
-    questionDescription.textContent = question.description;
+    questionDescription.textContent = question.description || "";
 
-    questionNumber.textContent = dedActive
+        questionNumber.textContent = dedActive
     ? `DED ${dedQuestionIndex + 1}`
     : dependantActive
         ? dependantQuestionIndex + 1
-        : currentQuestion + 1;
+        : childrenActive
+            ? `Child ${currentChildIndex} - ${childrenQuestionIndex + 1}`
+            : currentQuestion + 1;
 
     if (
     !dedActive &&
@@ -2273,9 +2649,11 @@ function renderQuestion() {
 }
 
     progressFill.style.width = dedActive
-    ? ((dedQuestionIndex + 1) / dependantEligibilityQuestions.length) * 100 + "%"
-    : dependantActive
-        ? ((dependantQuestionIndex + 1) / dependantSpouseQuestions.length) * 100 + "%"
+? ((dedQuestionIndex + 1) / dependantEligibilityQuestions.length) * 100 + "%"
+: dependantActive
+    ? ((dependantQuestionIndex + 1) / dependantSpouseQuestions.length) * 100 + "%"
+    : childrenActive
+        ? ((childrenQuestionIndex + 1) / dependantChildrenQuestions.length) * 100 + "%"
         : ((currentQuestion + 1) / questions.length) * 100 + "%";
 
     questionOptions.innerHTML = "";
