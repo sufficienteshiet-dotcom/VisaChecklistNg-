@@ -97,7 +97,7 @@ let childrenActive = false;
 let childrenQuestionIndex = 0;
 let currentChildIndex = 1;
 let totalChildrenCount = 1;
-
+let childrenHistory = [];
 let dependantEligible = false;
 
  const ecctisQuestion = {
@@ -661,27 +661,24 @@ startBtn.addEventListener("click", () => {
 
 backBtn.addEventListener("click", () => {
     
-        if (childrenActive) {
-
-        if (childrenQuestionIndex === 0) {
+                if (childrenActive) {
+        // Back along the real path, not -1
+        if (childrenHistory.length <= 1) {
+            // No previous children question -> back to intro
             childrenActive = false;
+            childrenHistory = [];
             childrenQuestionIndex = 0;
             questionPage.style.display = "none";
             showDependantIntro();
             return;
         }
-
-        if (childrenQuestionIndex === 2) {
-            if (answers.childrenCount === "5 or more") {
-                childrenQuestionIndex = 1;
-            } else {
-                childrenQuestionIndex = 0;
-            }
-            renderQuestion();
-            return;
-        }
-
-        childrenQuestionIndex--;
+        // Remove current question
+        childrenHistory.pop();
+        const prev = childrenHistory[childrenHistory.length - 1];
+        // Remove prev too, renderQuestion will re-push it when we go forward again
+        childrenHistory.pop();
+        childrenQuestionIndex = prev.q;
+        currentChildIndex = prev.child;
         renderQuestion();
         return;
     }
@@ -2606,6 +2603,13 @@ function renderQuestion() {
         : childrenActive
             ? dependantChildrenQuestions[childrenQuestionIndex]
             : (insertedQuestion || questions[currentQuestion]);
+                // Remember the real path for Back button (children only)
+    if (childrenActive) {
+        const lastHistory = childrenHistory[childrenHistory.length - 1];
+        if (!lastHistory || lastHistory.q !== childrenQuestionIndex || lastHistory.child !== currentChildIndex) {
+            childrenHistory.push({ q: childrenQuestionIndex, child: currentChildIndex });
+        }
+    }
 
             let childLabel = "this child";
     if (totalChildrenCount > 1) {
@@ -2946,18 +2950,37 @@ function showDEDPostgraduateTypeVerification() {
 }
 
 paymentBackBtn.addEventListener("click", () => {
-
     paymentPage.style.display = "none";
-
-    dependantActive = true;
-
-    dependantQuestionIndex =
-        dependantSpouseQuestions.length - 1;
-
     questionPage.style.display = "flex";
 
-    renderQuestion();
+    // Main-only: DED failed / no dependants -> go back to last Main question
+    if (dependantEligible === false || answers.family === "No, just me" || !answers.family) {
+        dedActive = false;
+        dependantActive = false;
+        childrenActive = false;
+        currentQuestion = questions.length - 1;
+        renderQuestion();
+        return;
+    }
 
+    // Partner / Family: go back to last Partner question
+    if (answers.family === "Yes, my partner" || answers.family === "Yes, my partner and child(ren)") {
+        dedActive = false;
+        dependantActive = true;
+        childrenActive = false;
+        dependantQuestionIndex = dependantSpouseQuestions.length - 1;
+        renderQuestion();
+        return;
+    }
+
+    // Child(ren) only: go back to last Children question (Translations)
+    dedActive = false;
+    dependantActive = false;
+    childrenActive = true;
+    childrenQuestionIndex = dependantChildrenQuestions.length - 1;
+    // Restore last child so Back shows the right child
+    currentChildIndex = totalChildrenCount;
+    renderQuestion();
 });
 
 function showPaymentSummary() {
