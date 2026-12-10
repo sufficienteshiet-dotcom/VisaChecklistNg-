@@ -98,6 +98,7 @@ let childrenQuestionIndex = 0;
 let currentChildIndex = 1;
 let totalChildrenCount = 1;
 let childrenHistory = [];
+let dependantHistory = [];
 let dependantEligible = false;
 
  const ecctisQuestion = {
@@ -248,9 +249,7 @@ const questions = [
 
     options: [
 
-        "Student Visa (Higher Education)",
-
-        "Child Student Visa",
+        "Student Visa",
 
         "Skilled Worker Visa",
 
@@ -258,6 +257,26 @@ const questions = [
 
     ]
 
+},
+
+{
+    id: "mainAge",
+    title: "How old are you now?",
+    description: "If you are 16-17, you will need parental consent and proof of care. This also helps us check dependants eligibility.",
+    options: [
+        "16 - 17",
+        "18 or older"
+    ]
+},
+
+{
+    id: "mainCourseType",
+    title: "What type of course is it?",
+    description: "Check your CAS. If your CAS says a degree with foundation year, choose Degree.",
+    options: [
+        "Degree (including a degree with foundation year)",
+        "Foundation / A-levels / College course only"
+    ]
 },
 
 {
@@ -392,7 +411,7 @@ const dependantSpouseQuestions = [
     {
         id: "dependantRelationship",
 
-        title: "What is the dependant's relationship to the main Student?",
+        title: "What is the dependant partner's relationship to the main Student?",
 
         description: "",
 
@@ -467,9 +486,8 @@ const dependantSpouseQuestions = [
     
     {
     id: "dependantGovernmentMaintenance",
-    title: "Does your financial sponsorship letter confirm that your dependant's living costs are covered?",
-    description:
-        "Check whether your official financial sponsorship letter specifically confirms that your dependant's living costs are covered.",
+    title: "Does your financial sponsorship letter confirm that your dependant partner's living costs are covered?",
+    description: "Check your sponsorship letter. It should say if it covers your dependant partner as well as you. Most sponsorships cover the student only. Only pick Yes if your letter explicitly says it covers your dependant partner.",
     options: [
         "Yes",
         "No",
@@ -480,17 +498,14 @@ const dependantSpouseQuestions = [
         {
         id: "dependantMaintenance",
 
-        title: "How will your dependant's required maintenance funds be provided?",
-
-        description:
-            "You may use your partner's own funds, funds provided by the main Student, or a combination of these.",
-
-        options: [
-            "My partner's own funds",
-            "Funds provided by the main Student",
-            "A combination of these",
-            "I'm not sure"
-        ]
+            title: "How will your dependant partner's required maintenance funds be provided?",
+    description: "You may use your partner's own funds, funds provided by the main Student, your student loan, or a combination of these. If you're using a student loan and it covers your dependant partner, choose the student loan option.",
+    options: [
+        "My partner's own funds",
+        "Funds provided by the main Student",
+        "My student loan covers my dependant partner",
+        "A combination of these"
+    ]
     },
 
 {
@@ -614,12 +629,21 @@ const dependantChildrenQuestions = [
         {
         id: "childSponsorshipCover",
         question: "Does your official sponsorship cover [CHILD]?",
-        description: "Check your sponsorship letter. It should say if it covers your dependant child as well as you.",
+        description: "Check your sponsorship letter. It should say if it covers [CHILD] as well as you. Most sponsorships cover the student only. Only pick Yes if your letter explicitly says it covers [CHILD].",
         options: [
             "Yes",
             "No"
         ]
     },
+    {
+    id: "childFunding",
+    title: "How will [CHILD]'s living costs be covered?",
+    description: "Choose how you will cover [CHILD]'s living costs.",
+    options: [
+        "My own money covers [CHILD]",
+        "My student loan covers [CHILD]"
+    ]
+},
     {
         id: "childTranslations",
         question: "Will any of [CHILD]'s documents be in a language other than English or Welsh?",
@@ -663,8 +687,19 @@ backBtn.addEventListener("click", () => {
     
                 if (childrenActive) {
         // Back along the real path, not -1
-        if (childrenHistory.length <= 1) {
-            // No previous children question -> back to intro
+                if (childrenHistory.length <= 1) {
+            // First children question
+            if (answers.family === "Yes, my partner and child(ren)") {
+                // Family: back to last Partner question, not Intro
+                childrenActive = false;
+                childrenHistory = [];
+                childrenQuestionIndex = 0;
+                dependantActive = true;
+                dependantQuestionIndex = dependantSpouseQuestions.length - 1;
+                renderQuestion();
+                return;
+            }
+            // Children-only: back to intro
             childrenActive = false;
             childrenHistory = [];
             childrenQuestionIndex = 0;
@@ -682,6 +717,27 @@ backBtn.addEventListener("click", () => {
         renderQuestion();
         return;
     }
+    
+    if (dependantActive) {
+    // Back along the real path, not -1
+    if (dependantHistory.length <= 1) {
+        // No previous Partner question -> back to intro
+        dependantActive = false;
+        dependantHistory = [];
+        dependantQuestionIndex = 0;
+        questionPage.style.display = "none";
+        showDependantIntro();
+        return;
+    }
+    // Remove current
+    dependantHistory.pop();
+    const prev = dependantHistory[dependantHistory.length - 1];
+    // Remove prev too, renderQuestion will re-push it on forward
+    dependantHistory.pop();
+    dependantQuestionIndex = prev;
+    renderQuestion();
+    return;
+}
 
     /* ===========================
        DED BACK NAVIGATION
@@ -1246,10 +1302,21 @@ if (!selectedValue) {
         return;
     }
     
-        if (currentQuestionData.id === "childSponsorshipCover") {
-        // Yes = sponsor letter, No = main applicant covers, Not sure = check-item
-        // All go to Translations (last question)
-        childrenQuestionIndex = 11; // childTranslations
+                if (currentQuestionData.id === "childSponsorshipCover") {
+        // Yes = sponsor covers -> skip Funding, go to Translations
+        // No = sponsor does not cover -> show Funding
+        if (selectedValue === "Yes") {
+            childrenQuestionIndex = 12; // childTranslations
+        } else {
+            childrenQuestionIndex = 11; // childFunding
+        }
+        renderQuestion();
+        return;
+    }
+
+    if (currentQuestionData.id === "childFunding") {
+        // Funding -> Translations
+        childrenQuestionIndex = 12; // childTranslations
         renderQuestion();
         return;
     }
@@ -1630,13 +1697,27 @@ If you are unsure whether any of your documents require translation, check the l
         return;
     }
 
+        // Family: Partner done -> start Children, not Payment
+    if (answers.family === "Yes, my partner and child(ren)") {
+        dependantActive = false;
+        dependantQuestionIndex = 0;
+        childrenActive = true;
+        childrenHistory = [];
+        childrenQuestionIndex = 0; // How many children
+        currentChildIndex = 1;
+        dependantIntroPage.style.display = "none";
+        questionPage.style.display = "flex";
+        renderQuestion();
+        return;
+    }
+
+    // Partner only: Partner done -> Payment
     dependantActive = false;
     dependantQuestionIndex = 0;
     dependantIntroPage.style.display = "none";
     questionPage.style.display = "none";
     showPaymentSummary();
     paymentPage.style.display = "flex";
-
     return;
 }
 
@@ -1684,8 +1765,18 @@ If you are unsure whether any of your documents require translation, check the l
         return;
     }
 
-    if (selected.value === "No") {
+        if (selected.value === "No") {
 
+        // FE -> cannot be postgraduate, so skip Postgraduate question
+        // Go straight to Ineligible
+        if (answers.mainCourseType === "Foundation / A-levels / College course only") {
+            dedRoute = "ineligible";
+            dependantEligible = false;
+            showDEDIneligibleResult();
+            return;
+        }
+
+        // Degree -> go to Postgraduate Level
         dedQuestionIndex = 2;
 
         renderQuestion();
@@ -2610,6 +2701,14 @@ function renderQuestion() {
             childrenHistory.push({ q: childrenQuestionIndex, child: currentChildIndex });
         }
     }
+    
+        // Remember the real path for Back button (partner only)
+    if (dependantActive) {
+        const lastDepHistory = dependantHistory[dependantHistory.length - 1];
+        if (!lastDepHistory || lastDepHistory !== dependantQuestionIndex) {
+            dependantHistory.push(dependantQuestionIndex);
+        }
+    }
 
             let childLabel = "this child";
     if (totalChildrenCount > 1) {
@@ -2619,7 +2718,7 @@ function renderQuestion() {
     }
     questionTitle.textContent = (question.title || question.question || "").replaceAll("[CHILD]", childLabel).replaceAll("[X]", currentChildIndex);
 
-    questionDescription.textContent = question.description || "";
+        questionDescription.textContent = (question.description || "").replaceAll("[CHILD]", childLabel).replaceAll("[X]", currentChildIndex);
 
         questionNumber.textContent = dedActive
     ? `DED ${dedQuestionIndex + 1}`
@@ -2665,6 +2764,8 @@ function renderQuestion() {
     question.options.forEach(option => {
 
         const label = document.createElement("label");
+        
+                const displayOption = option.replaceAll("[CHILD]", childLabel).replaceAll("[X]", currentChildIndex);
 
         label.className = "optionLabel";
 
@@ -2677,7 +2778,7 @@ function renderQuestion() {
                 name="${question.id}"
                 value="${option}"
                 ${checked}>
-            ${option}
+            ${displayOption}
         `;
 
         questionOptions.appendChild(label);
@@ -2804,7 +2905,7 @@ Tap "OK" to continue with the main applicant's questionnaire.`
 
     dedRoute = null;
 
-    currentQuestion = 2;
+    currentQuestion = 4;
 
     renderQuestion();
 
@@ -2834,7 +2935,7 @@ Tap "Cancel" to exit and return to the start page.`
 
         dedRoute = null;
 
-        currentQuestion = 2;
+        currentQuestion = 4;
 
         renderQuestion();
 
@@ -2953,7 +3054,7 @@ paymentBackBtn.addEventListener("click", () => {
     paymentPage.style.display = "none";
     questionPage.style.display = "flex";
 
-    // Main-only: DED failed / no dependants -> go back to last Main question
+    // Main-only: DED failed / no dependants -> last Main question
     if (dependantEligible === false || answers.family === "No, just me" || !answers.family) {
         dedActive = false;
         dependantActive = false;
@@ -2963,8 +3064,19 @@ paymentBackBtn.addEventListener("click", () => {
         return;
     }
 
-    // Partner / Family: go back to last Partner question
-    if (answers.family === "Yes, my partner" || answers.family === "Yes, my partner and child(ren)") {
+    // Family: Partner + Children -> last Children question (Children were last)
+    if (answers.family === "Yes, my partner and child(ren)") {
+        dedActive = false;
+        dependantActive = false;
+        childrenActive = true;
+        childrenQuestionIndex = dependantChildrenQuestions.length - 1;
+        currentChildIndex = totalChildrenCount;
+        renderQuestion();
+        return;
+    }
+
+    // Partner only -> last Partner question
+    if (answers.family === "Yes, my partner") {
         dedActive = false;
         dependantActive = true;
         childrenActive = false;
@@ -2973,12 +3085,11 @@ paymentBackBtn.addEventListener("click", () => {
         return;
     }
 
-    // Child(ren) only: go back to last Children question (Translations)
+    // Children only -> last Children question
     dedActive = false;
     dependantActive = false;
     childrenActive = true;
     childrenQuestionIndex = dependantChildrenQuestions.length - 1;
-    // Restore last child so Back shows the right child
     currentChildIndex = totalChildrenCount;
     renderQuestion();
 });
