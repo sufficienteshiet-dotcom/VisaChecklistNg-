@@ -2228,7 +2228,8 @@ function generateChecklist() {
 
     switch (answers.visaRoute) {
 
-        case "Student Visa (Higher Education)":
+            case "Student Visa":
+    case "Student Visa (Higher Education)":
 
             checklistHTML += buildStudentChecklist();
 
@@ -2276,12 +2277,6 @@ function generateChecklist() {
 
             break;
 
-        case "Child Student Visa":
-
-            checklistHTML += buildChildStudentChecklist();
-
-            break;
-
         case "Skilled Worker Visa":
 
             checklistHTML += buildSkilledWorkerChecklist();
@@ -2296,22 +2291,12 @@ function generateChecklist() {
 
     }
 
-    if (
-        answers.family === "Me and spouse" ||
-        answers.family === "Me, spouse and child(ren)"
-    ) {
-
+            if (String(answers.family || "").includes("partner")) {
         checklistHTML += buildSpouseChecklist();
-
     }
 
-    if (
-        answers.family === "Me and child(ren)" ||
-        answers.family === "Me, spouse and child(ren)"
-    ) {
-
+    if (String(answers.family || "").includes("child")) {
         checklistHTML += buildChildrenChecklist();
-
     }
 
     generatedChecklist.innerHTML = checklistHTML;
@@ -2331,6 +2316,38 @@ function buildStudentChecklist() {
 📌 Your CAS is issued by your education provider after you have accepted an unconditional offer. It contains important information UKVI uses to assess your Student Visa application.
 </p>
     `;
+        if (String(answers.mainAge || "").includes("16")) {
+        html += `
+            <ul>
+                <li>☐ Parental Consent Letter</li>
+            </ul>
+
+            <p class="checklist-note">
+                📌 You are 16 or 17. You must provide written consent from your parent(s) or legal guardian for your Student Visa application, your travel to the UK, and your living arrangements in the UK.
+            </p>
+
+            <ul>
+                <li>☐ Proof of Care Arrangements in the UK</li>
+            </ul>
+
+            <p class="checklist-note">
+                📌 You are 16 or 17. You must provide evidence of where you will live in the UK and who will care for you, for example your UK guardian, host family, school boarding arrangements, or approved accommodation.
+            </p>
+        `;
+
+        // Birth Certificate - only if Parent funding hasn't already added it
+        if (!String(answers.funding || "").includes("Parent") && !String(answers.fundingCombination || "").includes("Parent")) {
+            html += `
+                <ul>
+                    <li>☐ Birth Certificate</li>
+                </ul>
+
+                <p class="checklist-note">
+                    📌 This proves your relationship to the parent(s) or legal guardian who signed your Parental Consent Letter.
+                </p>
+            `;
+        }
+    }
     
     console.log("FUNDING VALUE:", JSON.stringify(answers.funding));
 console.log("HAS SELF:", String(answers.funding || "").includes("Self"));
@@ -2423,7 +2440,8 @@ if (
 // OFFICIAL FINANCIAL SPONSOR
 if (
     funding ===
-    "I have official financial sponsorship (e.g. government, international company, university, or recognised organisation)"
+    "I have official financial sponsorship (e.g. government, international company, university, or recognised organisation)" ||
+    funding.includes("Official Financial Sponsor")
 ) {
     html += `
         <ul>
@@ -2628,16 +2646,122 @@ if (answers.atas === "I'm not sure") {
     
 }
 
+function buildSpouseChecklist() {
+    let html = `
+        <h2>📋 Dependant Partner – Partner of Student</h2>
 
+        <ul>
+            <li>☐ Valid Passport (Partner)</li>
+        </ul>
 
-function buildChildStudentChecklist() {
-
-    return `
-        <h2>Main Applicant - Child Student Visa</h2>
-
-        <p>Child Student checklist coming next...</p>
+                <ul>
+            <li>☐ Proof of Relationship to Main Applicant</li>
+        </ul>
     `;
 
+    const rel = String(answers.dependantRelationship || "");
+
+    if (rel.includes("Married")) {
+        html += `
+            <p class="checklist-note">
+                📌 Marriage Certificate. This proves your marriage to the Student.
+            </p>
+        `;
+    } else if (rel.includes("Civil")) {
+        html += `
+            <p class="checklist-note">
+                📌 Civil Partnership Certificate. This proves your civil partnership to the Student.
+            </p>
+        `;
+    } else if (rel.includes("Unmarried") || rel.includes("living together") || rel.includes("Partner")) {
+        html += `
+            <p class="checklist-note">
+                📌 Evidence of living together for 2+ years with the Student, for example joint tenancy, joint bank statements, or utility bills in both names.
+            </p>
+        `;
+    } else {
+        html += `
+            <p class="checklist-note">
+                📌 Marriage Certificate, Civil Partnership Certificate, or evidence of living together for 2+ years if unmarried partner.
+            </p>
+        `;
+    }
+
+    // Sponsorship Cover - if sponsor covers partner
+        if (String(answers.dependantGovernmentMaintenance || "").includes("Yes")) {
+        html += `
+            <ul>
+                <li>☐ Official Financial Sponsor Letter (covers Partner)</li>
+            </ul>
+
+            <p class="checklist-note">
+                📌 Your sponsor letter must explicitly say it covers your dependant partner. Most sponsorships cover the student only. Only use this if your letter explicitly says it covers your dependant.
+            </p>
+        `;
+    }
+
+    // Partner Funding Q7 - Own / Main / Loan / Combination
+            const partnerFunding = String(answers.dependantMaintenance || "").toLowerCase();
+
+        if (partnerFunding.includes("own")) {
+        html += `
+            <ul>
+                <li>☐ Partner's Own Bank Statements</li>
+            </ul>
+            <p class="checklist-note">
+                📌 Bank statements in the partner's name, showing the required maintenance funds for 28 days. Total must meet the required amount for the partner.
+            </p>
+        `;
+    }
+
+        if (partnerFunding.includes("main student")) {
+        html += `
+            <ul>
+                <li>☐ Main Applicant's Bank Statements (for Partner)</li>
+            </ul>
+            <p class="checklist-note">
+                📌 Bank statements in the main Student's name, showing funds held for the dependant partner for 28 days.
+            </p>
+        `;
+    }
+
+        if (partnerFunding.includes("loan")) {
+        html += `
+            <ul>
+                <li>☐ Student Loan Letter (covers Partner)</li>
+            </ul>
+            <p class="checklist-note">
+                📌 Loan letter must show it covers your dependant partner and the amount available for the partner.
+            </p>
+        `;
+    }
+
+        if (partnerFunding.includes("combination")) {
+        html += `
+            <div class="checklist-note">
+                📌 <strong>Combination:</strong> Provide evidence for each source you are using to make up the total required maintenance amount for your partner. Total across all sources must meet the required maintenance amount for the partner. You don't need all sources — only the ones you are actually using.
+            </div>
+            <ul>
+                <li>☐ Partner's Own Bank Statements (if using partner's own funds)</li>
+                <li>☐ Main Applicant's Bank Statements (if using main's funds)</li>
+                <li>☐ Student Loan Letter (if using loan for partner)</li>
+            </ul>
+        `;
+    }
+
+    // Translations for Partner
+        if (answers.dependantNonEnglishDocuments === "Yes" || answers.nonEnglishDocuments === "Yes") {
+        html += `
+            <ul>
+                <li>☐ Certified Translations (Partner documents)</li>
+            </ul>
+            <p class="checklist-note">
+                📌 Any partner document not in English or Welsh must have a certified translation with translator's name, signature, contact details, and confirmation of accuracy.
+            </p>
+        `;
+    }
+
+    return html;
 }
 
 function buildSkilledWorkerChecklist() {
@@ -2660,24 +2784,248 @@ function buildHealthCareChecklist() {
 
 }
 
-function buildSpouseChecklist() {
-
-    return `
-        <h2>Dependant - Spouse</h2>
-
-        <p>Spouse checklist coming next...</p>
-    `;
-
-}
-
 function buildChildrenChecklist() {
+    let html = "";
 
-    return `
-        <h2>Dependant - Child(ren)</h2>
+    // How many children? - "1", "2", "3", "1 child", etc.
+        let count = parseInt(String(answers.childrenCount || answers.childrenCount_1 || totalChildrenCount || "1")) || 1;
+    if (count < 1) count = 1;
+    if (count > 5) count = 5;
 
-        <p>Children checklist coming next...</p>
-    `;
+    for (let i = 1; i <= count; i++) {
+        const label = count === 1 ? "Dependant Child" : "Dependant Child " + i;
+        const childName = count === 1 ? "this child" : "Child " + i;
+                const thisChildAge = String(answers["childAge_" + i] || answers.childAge || "");
+        const thisChildFunding = String(answers["childFunding_" + i] || answers.childFunding || "").toLowerCase();
+        const thisOtherParentAlive = String(answers["otherParentAlive_" + i] || answers.otherParentAlive || "");
+        const thisOtherParentInvolved = String(answers["otherParentInvolved_" + i] || answers.otherParentInvolved || "");
+        const thisOtherSerious = String(answers["otherParentSeriousReason_" + i] || answers.otherParentSeriousReason || "");
+        const thisOtherConsent = String(answers["otherParentConsent_" + i] || answers.otherParentConsent || "");
+        const thisChildTranslations = answers["childTranslations_" + i] || answers.childTranslations;
 
+        html += `
+            <h2>📋 ${label} – Child of Student</h2>
+
+            <ul>
+                <li>☐ Valid Passport (Child)</li>
+            </ul>
+
+            <ul>
+                <li>☐ Birth Certificate (Child)</li>
+            </ul>
+
+                        <p class="checklist-note">
+                📌 The birth certificate must show the child's full name and date of birth, and name you as a parent. If the other parent is also named on it, include it as it is — that also helps prove their relationship to the child.
+            </p>
+
+            <ul>
+                <li>☐ Tuberculosis (TB) Test Certificate (Child)</li>
+            </ul>
+        `;
+
+        // TB age distinction - under 11 vs 11+
+                // TB age distinction - under 11 vs 11+
+        const ageLower = thisChildAge.toLowerCase();
+        if (ageLower.includes("under 11") || ageLower.includes("0-10") || ageLower.includes("under 5") || ageLower.includes("5-10") || ageLower.includes("0-5")) {
+            html += `
+                <p class="checklist-note">
+                    📌 Child is under 11. No chest X-ray is required. Child must still attend a Home Office-approved clinic for TB assessment, and you must provide the TB certificate issued after assessment.
+                </p>
+            `;
+        } else {
+            html += `
+                <p class="checklist-note">
+                    📌 Child is 11 or over. TB certificate from a Home Office-approved clinic including chest X-ray is required. Certificate is normally valid for 6 months.
+                </p>
+            `;
+        }
+
+                // Other Parent - 4 keys: Alive, Involved, SeriousReason, Consent
+                        // Other Parent - 4 keys: Alive, Involved, SeriousReason, Consent
+        const otherAlive = thisOtherParentAlive;
+        const otherInvolved = thisOtherParentInvolved;
+        const otherSerious = thisOtherSerious;
+        const otherConsent = thisOtherConsent;
+
+        if (otherAlive.includes("No")) {
+            // Case 3 - Not alive
+            html += `
+                <ul>
+                    <li>☐ Death Certificate of Other Parent</li>
+                </ul>
+
+                <p class="checklist-note">
+                    📌 The other parent is not alive. Provide the death certificate. You do not need consent or sole responsibility evidence in this case.
+                </p>
+            `;
+        } else if (otherInvolved.includes("No")) {
+            // Case 2 - Alive + NOT involved
+            html += `
+                <ul>
+                    <li>☐ Proof of Sole Responsibility</li>
+                </ul>
+
+                <p class="checklist-note">
+                    📌 The other parent is alive but not involved in the child's life. Provide evidence of sole responsibility — that you alone make the important decisions, provide day-to-day care, and pay for the child, and that the other parent is not involved.
+                </p>
+            `;
+        } else if (otherInvolved.includes("Yes")) {
+            // Case 1 - Alive + Involved
+            // Consent
+            if (otherConsent.includes("Yes")) {
+                html += `
+                    <ul>
+                        <li>☐ Other Parent Consent Letter</li>
+                    </ul>
+
+                    <p class="checklist-note">
+                     📌 The consent letter must include the full names of ${childName} and both parents, ${childName}'s date of birth / passport number, agreement to travel to and live in the UK with you, dates / duration, signature, date and phone number, plus a copy of the other parent's ID.
+                    </p>
+                `;
+            } else if (otherConsent.includes("No")) {
+                html += `
+                    <div class="checklist-warning">
+                        <strong>⚠️ Other Parent Consent — No</strong>
+                        <p>📌 You selected that the other parent will NOT give written consent. Without consent, you will normally need to show sole responsibility or a court order. Do not submit until you have resolved this.</p>
+                    </div>
+                `;
+            } else if (otherConsent.includes("Not sure")) {
+                html += `
+                    <div class="checklist-warning">
+                        <strong>⚠️ Other Parent Consent — Verification Needed</strong>
+                        <p>📌 You selected "Not sure" about consent. Confirm with the other parent before submitting. You need their written consent, or sole responsibility evidence if they are not involved.</p>
+                    </div>
+                `;
+            }
+
+            // Serious & Compelling - only for Alive + Involved
+            if (otherSerious.includes("Yes")) {
+                html += `
+                    <ul>
+                        <li>☐ Serious and Compelling Reasons Statement</li>
+                    </ul>
+
+                    <p class="checklist-note">
+                        📌 You have a serious and compelling reason why the child should live in the UK without the other parent. Explain it clearly and include suitable UK care plans (showing school / childcare arrangements while you study).
+                    </p>
+
+                    <div class="checklist-note">
+                        <strong>What does NOT usually qualify:</strong><br>
+                        Simply preferring to keep the family together, wanting better UK schooling, or the other parent being busy with their own job in your home country is generally not considered "serious and compelling" enough on its own.
+                    </div>
+
+                    <div class="checklist-note">
+                        <strong>What DOES carry weight:</strong><br>
+                        - Lack of safe / stable care back home: The other parent is unable to care for the child due to severe physical or mental illness, disability, incarceration, or living in an unsafe / unstable environment.<br>
+                        - Child's specific needs: The child has medical, developmental, or emotional needs that can only be met by being with you, or separating them from you would cause demonstrable harm.<br>
+                        - No alternative family support: There are no other reliable relatives in your home country who can step in to care for the child while you study.<br>
+                        - Suitable UK care plans (showing school / childcare arrangements while you study).
+                    </div>
+                `;
+            } else if (otherSerious.includes("No")) {
+                html += `
+                    <div class="checklist-warning">
+                        <strong>⚠️ Serious and Compelling Reason — No</strong>
+                        <p>📌 You selected No serious or compelling reason. Wanting a better education in the UK alone does not count. If the reason is education only, the Child Student visa is a separate route — the child may not qualify as your dependant on this basis.</p>
+                    </div>
+                `;
+            }
+        } else {
+            // Fallback - Alive answered, Involved not answered yet
+            html += `
+                <ul>
+                    <li>☐ Other Parent Consent Letter OR Proof of Sole Responsibility</li>
+                </ul>
+
+                <p class="checklist-note">
+                    📌 The other parent is alive. Pick the one that applies: If they are involved, provide their consent + a Serious and Compelling Reasons Statement. If they are alive but not involved, provide Proof of Sole Responsibility instead.
+                </p>
+            `;
+        }
+
+        // Child Funding - own money / loan / combination
+                if (thisChildFunding.includes("own")) {
+            html += `
+                <ul>
+                    <li>☐ Main Applicant's Bank Statements (for Child)</li>
+                </ul>
+
+                <p class="checklist-note">
+                    📌 Bank statements in the main Student's name, showing funds held for the child for 28 days. Total must meet the required maintenance amount for the child.
+                </p>
+            `;
+        }
+
+                if (thisChildFunding.includes("loan")) {
+            html += `
+                <ul>
+                    <li>☐ Student Loan Letter (covers Child)</li>
+                </ul>
+
+                <p class="checklist-note">
+                    📌 Loan letter must show it covers your dependant child and the amount available for the child.
+                </p>
+            `;
+        }
+
+                if (thisChildFunding.includes("combination")) {
+            html += `
+                <div class="checklist-note">
+                    📌 <strong>Combination:</strong> Provide evidence for each source you are using to make up the total required maintenance amount for your child. Total across all sources must meet the required maintenance amount for the child.
+                </div>
+            `;
+        }
+
+        // Sponsorship Cover for Child - only if that key exists in this run
+                const childSponsor = String(answers["childSponsorshipCover_" + i] || answers["childGovernmentMaintenance_" + i] || answers.childSponsorshipCover || answers.childGovernmentMaintenance || "");
+        if (childSponsor.includes("Yes")) {
+            html += `
+                <ul>
+                    <li>☐ Official Financial Sponsor Letter (covers Child)</li>
+                </ul>
+
+                <p class="checklist-note">
+                    📌 Your sponsor letter must explicitly say it covers your dependant child. Most sponsorships cover the student only. Only use this if your letter explicitly says it covers your dependant.
+                </p>
+            `;
+        }
+
+                // Age 16-17 - TWO separate proofs
+                if (thisChildAge.includes("16")) {
+            html += `
+                <ul>
+                    <li>☐ Proof of Address in Home Country - Child Not Living an Independent Life (Child 16-17)</li>
+                </ul>
+
+                <p class="checklist-note">
+                    📌 Child is 16 or 17. Provide proof that the child lives at the same address as you in the country they are applying from, and is not living an independent life — for example a school letter, medical letter, or bank letter showing that address, plus proof they do not live with a partner and are financially dependent on you.
+                </p>
+
+                <ul>
+                    <li>☐ Proof of Care Arrangements in the UK (Child 16-17)</li>
+                </ul>
+
+                <p class="checklist-note">
+                    📌 Child is 16 or 17. Provide evidence of where the child will live in the UK and who will care for them while you study — for example your UK guardian, host family, school boarding arrangements, or approved accommodation.
+                </p>
+            `;
+        }
+
+        // Translations for Child
+                if (thisChildTranslations === "Yes") {
+            html += `
+                <ul>
+                    <li>☐ Certified Translations (Child documents)</li>
+                </ul>
+
+                <p class="checklist-note">
+                    📌 Any child document not in English or Welsh must have a certified translation with translator's name, signature, contact details, and confirmation of accuracy.
+                </p>
+            `;
+        }
+    }
+
+    return html;
 }
 
 
@@ -2695,6 +3043,8 @@ function renderQuestion() {
             ? dependantChildrenQuestions[childrenQuestionIndex]
             : (insertedQuestion || questions[currentQuestion]);
                 // Remember the real path for Back button (children only)
+                        const storageKey = childrenActive ? question.id + "_" + currentChildIndex : question.id;
+                        
     if (childrenActive) {
         const lastHistory = childrenHistory[childrenHistory.length - 1];
         if (!lastHistory || lastHistory.q !== childrenQuestionIndex || lastHistory.child !== currentChildIndex) {
@@ -2769,8 +3119,8 @@ function renderQuestion() {
 
         label.className = "optionLabel";
 
-        const checked =
-            answers[question.id] === option ? "checked" : "";
+                const checked =
+            answers[storageKey] === option ? "checked" : "";
 
         label.innerHTML = `
             <input
@@ -2785,9 +3135,9 @@ function renderQuestion() {
 
         const radio = label.querySelector("input");
 
-        radio.addEventListener("change", () => {
+                radio.addEventListener("change", () => {
 
-            answers[question.id] = radio.value;
+            answers[storageKey] = radio.value;
 
         });
 
@@ -3196,16 +3546,18 @@ if (email === "") {
     return;
 }
 
-    let amount = 2500;
+            let amount = 2500;
 
-    if (answers.family === "Me and spouse") {
+    const fam = String(answers.family || "");
+
+    if (fam.includes("partner") && fam.includes("child")) {
+        amount = 5000;
+    }
+    else if (fam.includes("partner")) {
         amount = 4500;
     }
-    else if (answers.family === "Me and child(ren)") {
+    else if (fam.includes("child")) {
         amount = 4000;
-    }
-    else if (answers.family === "Me, spouse and child(ren)") {
-        amount = 5000;
     }
 
     const handler = PaystackPop.setup({
