@@ -3560,7 +3560,12 @@ if (email === "") {
         amount = 4000;
     }
 
-    const handler = PaystackPop.setup({
+           if (location.hostname === "127.0.0.1" || location.hostname === "localhost") {
+            console.log("Local preview: skipping Paystack");
+            generateChecklist();
+            return;
+        }
+ const handler = PaystackPop.setup({
 
         key: PAYSTACK_PUBLIC_KEY,
 
