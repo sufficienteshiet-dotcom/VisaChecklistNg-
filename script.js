@@ -1221,7 +1221,7 @@ if (!selectedValue) {
 
         if (currentQuestionData.id === "childIndependentLiving") {
             if (selectedValue === "Lives elsewhere for another reason") {
-                alert("Based on the information provided, this child may not meet the independent life requirement. A dependant child aged 16-17 must normally live with the main applicant, unless they are away for full-time education or living with another parent / relative. Please verify this before continuing.");
+                alert("Based on the information provided, this child may not meet the independent life requirement. A dependant child must normally live with a parent, unless they are away for full-time education. If this child lives with the other parent or a relative who cares for them, please go back and select 'Lives with someone else'. Please verify this before continuing.");
                 return;
             }
             if (selectedValue === "Lives with someone else") {
