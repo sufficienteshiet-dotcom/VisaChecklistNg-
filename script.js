@@ -582,7 +582,7 @@ const dependantChildrenQuestions = [
     {
         id: "childIndependentLiving",
         question: "Does [CHILD] normally live with you (the main applicant)?",
-        options: ["Yes", "Away for full-time education", "Lives with another parent or relative", "Lives elsewhere for another reason"]
+        options: ["Yes", "Away for full-time education", "Lives with someone else", "Lives elsewhere for another reason"]
     },
     {
         id: "childIndependentLivesWith",
@@ -1224,7 +1224,7 @@ if (!selectedValue) {
                 alert("Based on the information provided, this child may not meet the independent life requirement. A dependant child aged 16-17 must normally live with the main applicant, unless they are away for full-time education or living with another parent / relative. Please verify this before continuing.");
                 return;
             }
-            if (selectedValue === "Lives with another parent or relative") {
+            if (selectedValue === "Lives with someone else") {
                 childrenQuestionIndex = 5;
                 renderQuestion();
                 return;
