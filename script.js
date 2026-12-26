@@ -1236,6 +1236,9 @@ if (!selectedValue) {
         }
 
         if (currentQuestionData.id === "childIndependentLivesWith") {
+            if (selectedValue === "Other person") {
+    alert("Based on the information provided, this child may not meet the independent life requirement. A dependant child must normally live with a parent, unless they are away for full-time education, or living overseas with a relative who cares for them while applying to join a parent. If this person is the child's legal guardian, evidence of that will be needed. Please verify this before continuing.");
+            }
                   if (selectedValue === "Other parent") {
     answers["otherParentAlive_" + currentChildIndex] = "Yes";
     childrenQuestionIndex = 7;
