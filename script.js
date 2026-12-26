@@ -1236,8 +1236,12 @@ if (!selectedValue) {
         }
 
         if (currentQuestionData.id === "childIndependentLivesWith") {
-                // Lives With -> go to Other Parent Gate
-    childrenQuestionIndex = 6; // otherParentAlive
+                  if (selectedValue === "Other parent") {
+    answers["otherParentAlive_" + currentChildIndex] = "Yes";
+    childrenQuestionIndex = 7;
+  } else {
+    childrenQuestionIndex = 6;
+                  }
     renderQuestion();
     return;
         }
