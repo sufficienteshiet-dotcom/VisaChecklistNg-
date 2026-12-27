@@ -2803,6 +2803,20 @@ function buildChildrenChecklist() {
         const label = count === 1 ? "Dependant Child" : "Dependant Child " + i;
         const childName = count === 1 ? "this child" : "Child " + i;
                 const thisChildAge = String(answers["childAge_" + i] || answers.childAge || "");
+      const thisChildLives = String(answers["childIndependentLiving_" + i] || "");
+const thisChildLivesWith = String(answers["childIndependentLivesWith_" + i] || "");
+      let independentNote = "Child is 16 or 17. Provide proof that the child normally lives with you at your address, for example a school letter, medical letter, or bank letter showing the child's current address.";
+if (thisChildLivesWith === "Other parent") {
+  independentNote = "Child is 16 or 17. Provide proof that the child normally lives with the other parent, for example a school letter, medical letter, or bank letter showing the child's current address with the other parent.";
+} else if (thisChildLivesWith === "Grandparent" || thisChildLivesWith === "Other relative") {
+  independentNote = "Child is 16 or 17. Provide proof of the child's current address with the relative who cares for them, for example a school letter, medical letter, or bank letter. Also explain the relative's relationship to the child, why the child lives with them, and why the child is now applying to join you.";
+} else if (thisChildLivesWith === "Other person") {
+  independentNote = "Child is 16 or 17. Provide proof of the child's current address, and explain who this person is and why the child lives with them. If this person is the child's legal guardian, provide evidence of that. If they are not a parent, relative, or legal guardian, seek immigration advice before applying.";
+} else if (thisChildLives.includes("education")) {
+  independentNote = "Child is 16 or 17 and away for full-time education. Provide a letter from the school, college, or university confirming this, plus proof that the child normally lives with a parent outside term time.";
+} else if (thisChildLives.includes("elsewhere")) {
+  independentNote = "Child is 16 or 17. Provide proof of the child's current address, and explain where the child lives, who with, and why. A dependant child must normally live with a parent, unless away for full-time education, so seek immigration advice before applying if this does not apply.";
+}
         const thisChildFunding = String(answers["childFunding_" + i] || answers.childFunding || "").toLowerCase();
         const thisOtherParentAlive = String(answers["otherParentAlive_" + i] || answers.otherParentAlive || "");
         const thisOtherParentInvolved = String(answers["otherParentInvolved_" + i] || answers.otherParentInvolved || "");
@@ -3005,7 +3019,7 @@ function buildChildrenChecklist() {
                 </ul>
 
                 <p class="checklist-note">
-                    📌 Child is 16 or 17. Provide proof that the child lives at the same address as you in the country they are applying from, and is not living an independent life — for example a school letter, medical letter, or bank letter showing that address, plus proof they do not live with a partner and are financially dependent on you.
+                    📌 ${independentNote}
                 </p>
 
                 <ul>
