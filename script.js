@@ -3011,7 +3011,7 @@ if (thisChildLivesWith === "Other parent") {
             `;
         }
 
-                // Age 16-17 - TWO separate proofs
+                // Age 16-17 - Proof of address / not independent
                 if (thisChildAge.includes("16")) {
             html += `
                 <ul>
@@ -3020,14 +3020,6 @@ if (thisChildLivesWith === "Other parent") {
 
                 <p class="checklist-note">
                     📌 ${independentNote}
-                </p>
-
-                <ul>
-                    <li>☐ Proof of Care Arrangements in the UK (Child 16-17)</li>
-                </ul>
-
-                <p class="checklist-note">
-                    📌 Child is 16 or 17. Provide evidence of where the child will live in the UK and who will care for them while you study — for example your UK guardian, host family, school boarding arrangements, or approved accommodation.
                 </p>
             `;
         }
