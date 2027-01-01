@@ -2978,7 +2978,7 @@ if (thisChildLivesWith === "Other parent") {
                 </ul>
 
                 <p class="checklist-note">
-                    📌 Bank statements in the main Student's name, showing funds held for the child for 28 days. Total must meet the required maintenance amount for the child.
+                    📌 Bank statements in the main Student's name, showing funds held for the child for 28 days. Dependant maintenance is £845 per month if the main Student studies in London, or £680 per month outside London, for up to 9 months. This is in addition to the main Student's own maintenance and any other dependants.
                 </p>
             `;
         }
@@ -2990,7 +2990,7 @@ if (thisChildLivesWith === "Other parent") {
                 </ul>
 
                 <p class="checklist-note">
-                    📌 Loan letter must show it covers your dependant child and the amount available for the child.
+                    📌 Loan letter must show it covers your dependant child and the amount available for the child. Dependant maintenance is £845 per month if the main Student studies in London, or £680 per month outside London, for up to 9 months.
                 </p>
             `;
         }
@@ -2998,7 +2998,7 @@ if (thisChildLivesWith === "Other parent") {
                 if (thisChildFunding.includes("combination")) {
             html += `
                 <div class="checklist-note">
-                    📌 <strong>Combination:</strong> Provide evidence for each source you are using to make up the total required maintenance amount for your child. Total across all sources must meet the required maintenance amount for the child.
+                    📌 <strong>Combination:</strong> Provide evidence for each source you are using to make up the total required maintenance amount for your child. Dependant maintenance is £845 per month if the main Student studies in London, or £680 per month outside London, for up to 9 months. Total across all sources must meet this amount.
                 </div>
             `;
         }
