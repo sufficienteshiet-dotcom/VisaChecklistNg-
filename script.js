@@ -2722,7 +2722,7 @@ function buildSpouseChecklist() {
                 <li>☐ Partner's Own Bank Statements</li>
             </ul>
             <p class="checklist-note">
-                📌 Bank statements in the partner's name, showing the required maintenance funds for 28 days. Total must meet the required amount for the partner.
+                📌 Bank statements in the partner's name, showing the required maintenance funds held for 28 days. Dependant maintenance is £845 per month if the main Student studies in London, or £680 per month outside London, for up to 9 months. This is in addition to the main Student's own maintenance and any other dependants.
             </p>
         `;
     }
@@ -2733,7 +2733,7 @@ function buildSpouseChecklist() {
                 <li>☐ Main Applicant's Bank Statements (for Partner)</li>
             </ul>
             <p class="checklist-note">
-                📌 Bank statements in the main Student's name, showing funds held for the dependant partner for 28 days.
+                📌 Bank statements in the main Student's name, showing funds held for the dependant partner for 28 days. Dependant maintenance is £845 per month if the main Student studies in London, or £680 per month outside London, for up to 9 months. This is in addition to the main Student's own maintenance and any other dependants.
             </p>
         `;
     }
