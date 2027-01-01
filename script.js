@@ -269,6 +269,23 @@ const questions = [
     ]
 },
 
+    {
+    id: "cas",
+
+    title: "Have you received your Confirmation of Acceptance for Studies (CAS)?",
+
+    description: "Your CAS is issued by your UK education provider and contains important information needed to determine your visa requirements.",
+
+    options: [
+
+      "Yes, I have received my CAS",
+
+      "No, I have not received my CAS"
+
+    ]
+
+  },
+
 {
     id: "mainCourseType",
     title: "What type of course is it?",
@@ -292,23 +309,6 @@ const questions = [
         "Yes, my child(ren)",
         "Yes, my partner and child(ren)"
     ]
-},
-
-{
-    id: "cas",
-
-    title: "Have you received your Confirmation of Acceptance for Studies (CAS)?",
-
-    description: "Your CAS is issued by your UK education provider and contains important information needed to determine your visa requirements.",
-
-    options: [
-
-        "Yes, I have received my CAS",
-
-        "No, I have not received my CAS"
-
-    ]
-
 },
 
 {
