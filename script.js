@@ -3215,12 +3215,12 @@ Your CAS contains important information needed to determine your UK Student Visa
 
 To generate an accurate personalised checklist, please return after your CAS has been issued.
 
-Tap "OK" to go back and update your answer.
+Tap "OK" to exit the questionnaire.
 
-Tap "Cancel" to exit the questionnaire.`
-    );
+Tap "Cancel" to go back and update your answer.`
+ );
 
-    if (!goBack) {
+    if (goBack) {
 
     landingPage.style.display = "block";
 
