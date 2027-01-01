@@ -2486,7 +2486,7 @@ else if (answers.english === "Approved SELT") {
         </ul>
 
         <p class="checklist-note">
-            📌 Your SELT must be taken with a UKVI-approved test provider and must still be valid on the date you submit your Student Visa application.
+            📌 Your SELT must be taken with a UKVI-approved test provider and must still be valid on the date you submit your Student visa application. Normal IELTS is not a SELT; for IELTS, it must be IELTS for UKVI. Keep your SELT unique reference number ready to enter on your application form.
         </p>
     `;
 
