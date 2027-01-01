@@ -2248,9 +2248,7 @@ function generateChecklist() {
                     <h3>Maintenance Funds – Check Your Study Location</h3>
 
                     <p>
-                        Your Student visa application requires separate funds
-                        for your living costs in addition to any unpaid
-                        tuition fees.
+                        Your Student visa application requires separate funds for your living costs in addition to the first-year course fees still to pay, as shown on your CAS.
                     </p>
 
                     <p>
@@ -2259,21 +2257,13 @@ function generateChecklist() {
                     </p>
 
                     <p>
-                        <strong>Applications made before 30 November 2026</strong><br>
-                        • London: £1,529 per month, for up to 9 months<br>
-                        • Outside London: £1,171 per month, for up to 9 months
-                    </p>
-
-                    <p>
-                        <strong>Applications made on or after 30 November 2026</strong><br>
                         • London: £1,570 per month, for up to 9 months<br>
                         • Outside London: £1,203 per month, for up to 9 months
                     </p>
 
                     <p>
                         Check your CAS/course information to confirm your
-                        main study location and use the maintenance rate
-                        applicable to your application date.
+                        main study location.
                     </p>
 
                     <p>
