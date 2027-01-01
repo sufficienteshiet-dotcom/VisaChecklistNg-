@@ -2500,7 +2500,7 @@ else if (answers.english === "Approved SELT") {
         </ul>
 
         <p class="checklist-note">
-            📌 You can use a degree from an institution outside the UK to meet the English language requirement if it was taught in English. You will need an Ecctis assessment to confirm that the qualification is equivalent to a UK bachelor's degree or higher and was taught in English.
+            📌 You can use a degree from an institution outside the UK or Ireland to meet the English language requirement if it was taught in English. You will need an Ecctis Visa and Nationality assessment to confirm that the qualification is equivalent to a UK bachelor's degree or higher and was taught in English.
         </p>
 
         <ul>
@@ -2508,7 +2508,7 @@ else if (answers.english === "Approved SELT") {
         </ul>
 
         <p class="checklist-note">
-            📌 After a successful Ecctis assessment, you receive a Unique Person Identifier (UPI) code. You need to share this code with the Home Office as part of your visa application.
+            📌 After a successful Ecctis assessment, you receive a Unique Person Identifier (UPI) code. Enter this code on your visa application form when asked. 
         </p>
     `;
 
