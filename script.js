@@ -316,15 +316,17 @@ const questions = [
 
     title: "How will you prove your English language ability?",
 
-    description: "",
+    description: "Check your CAS and choose the method shown there. Provider assessment is for degree-level study only, for example WAEC/NECO, normal IELTS, another test, or previous study accepted by your provider.",
 
-    options: [
+options: [
 
-        "Approved SELT",
+  "My education provider assessed me",
 
-        "Degree taught in English",
+  "Approved SELT",
 
-        "Not sure"
+  "Degree taught in English",
+
+  "Not sure"
 
     ]
 
@@ -3163,13 +3165,15 @@ function showEnglishVerification() {
     const proceed = confirm(
 `You selected "Not sure" for your English language evidence.
 
-Before submitting your UK Student Visa application, you should confirm how you will meet the English language requirement.
+Check your CAS. It should state how your English language ability was assessed.
 
 For a Student Visa, you may be able to prove your English by:
 
+• Being assessed by your education provider for degree-level study, for example using WAEC/NECO, normal IELTS, another test, or previous study accepted by your provider, or
+
 • Passing an approved Secure English Language Test (SELT), or
 
-• Using a degree from an institution outside the UK that was taught in English. This requires an Ecctis assessment confirming that the qualification is equivalent to a UK bachelor's degree or higher and was taught in English.
+• Using a degree taught in English. If your degree was awarded outside the UK or Ireland, this requires an Ecctis assessment confirming that the qualification is equivalent to a UK bachelor's degree or higher and was taught in English.
 
 If you are still unsure, you can continue and we'll include guidance in your personalised checklist.
 
