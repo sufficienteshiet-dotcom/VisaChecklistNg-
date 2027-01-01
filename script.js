@@ -2464,7 +2464,21 @@ if (
 }
     // English Language Evidence
 
-    if (answers.english === "Approved SELT") {
+    if (answers.english === "My education provider assessed me") {
+
+  html += `
+    <ul>
+      <li>☐ CAS English Language Assessment Confirmation</li>
+    </ul>
+
+    <p class="checklist-note">
+      📌 Check your CAS states your education provider assessed your English language ability and how they assessed it, for example WAEC/NECO, normal IELTS, another test, or previous study. You do not normally need to submit a separate English test certificate unless your provider or CAS asks you to. This applies to degree-level study with a higher education provider with a track record of compliance.
+    </p>
+  `;
+
+}
+
+else if (answers.english === "Approved SELT") {
 
     html += `
         <ul>
