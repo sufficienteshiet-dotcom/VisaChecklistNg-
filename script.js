@@ -2616,7 +2616,7 @@ else if (answers.english === "Approved SELT") {
             </p>
 
             <p>
-                This may include an approved Secure English Language Test (SELT) or, where applicable, a degree taught in English from outside the UK supported by an Ecctis assessment.
+                Check your CAS first. If it states that your education provider assessed your English language ability, you do not normally need a separate English test certificate. If it does not, this may include an approved Secure English Language Test (SELT), for example IELTS for UKVI, or, where applicable, a degree taught in English from outside the UK or Ireland supported by an Ecctis assessment. Normal IELTS is not a SELT.
             </p>
 
             <p>
